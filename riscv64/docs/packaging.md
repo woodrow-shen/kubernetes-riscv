@@ -241,15 +241,15 @@ etcd does not officially support riscv64. The Dockerfile sets
 `ETCD_UNSUPPORTED_ARCH=riscv64` automatically. See
 [known-issues.md](known-issues.md) for runtime configuration details.
 
-The image tag `3.7.1-0` matches kubeadm's `DefaultEtcdVersion` in
+The image tag `3.7.3-0` matches kubeadm's `DefaultEtcdVersion` in
 `cmd/kubeadm/app/constants/constants.go`, so kubeadm pulls it without any
 image override.
 
 ```bash
 docker buildx build --platform ${PLATFORM} \
-  --build-arg ETCD_VERSION=v3.7.1 \
+  --build-arg ETCD_VERSION=v3.7.3 \
   --build-arg GO_VERSION=${GO_VERSION} \
-  -t ${REGISTRY}/etcd:3.7.1-0 \
+  -t ${REGISTRY}/etcd:3.7.3-0 \
   --load \
   riscv64/ecosystem/etcd/
 ```
@@ -261,9 +261,9 @@ The image tag matches kubeadm's `CoreDNSVersion` in
 
 ```bash
 docker buildx build --platform ${PLATFORM} \
-  --build-arg COREDNS_VERSION=v1.14.7 \
+  --build-arg COREDNS_VERSION=v1.15.0 \
   --build-arg GO_VERSION=${GO_VERSION} \
-  -t ${REGISTRY}/coredns:v1.14.7 \
+  -t ${REGISTRY}/coredns:v1.15.0 \
   --load \
   riscv64/ecosystem/coredns/
 ```
@@ -315,7 +315,7 @@ for img in "go-runner:v2.4.0-go${GO_VERSION}-trixie.0" \
 done
 
 echo "=== Ecosystem images ==="
-for img in "etcd:3.7.1-0" "coredns:v1.14.7" "flannel:v0.28.0-riscv64"; do
+for img in "etcd:3.7.3-0" "coredns:v1.15.0" "flannel:v0.28.0-riscv64"; do
   echo -n "${img}: "
   docker inspect ${REGISTRY}/${img} --format '{{.Architecture}}' 2>/dev/null || echo "MISSING"
 done
@@ -364,8 +364,8 @@ docker push ${REGISTRY}/setcap:trixie-v1.0.0
 
 # Ecosystem (etcd and coredns are unsuffixed only; the tags match
 # kubeadm's constants in cmd/kubeadm/app/constants/constants.go)
-docker push ${REGISTRY}/etcd:3.7.1-0
-docker push ${REGISTRY}/coredns:v1.14.7
+docker push ${REGISTRY}/etcd:3.7.3-0
+docker push ${REGISTRY}/coredns:v1.15.0
 docker push ${REGISTRY}/flannel:v0.28.0-riscv64
 ```
 
@@ -430,8 +430,8 @@ Complete inventory of artifacts produced by this guide:
 | `kube-scheduler:v1.38.0` | go-runner | Control plane |
 | `kube-proxy:v1.38.0` | distroless-iptables | Node networking |
 | `pause:3.10.2` | scratch | Pod sandbox |
-| `etcd:3.7.1-0` | distroless/static-debian13 | Key-value store |
-| `coredns:v1.14.7` | distroless/static-debian13 | Cluster DNS |
+| `etcd:3.7.3-0` | distroless/static-debian13 | Key-value store |
+| `coredns:v1.15.0` | distroless/static-debian13 | Cluster DNS |
 | `flannel:v0.28.0-riscv64` | debian:trixie-slim | Pod network |
 
 The Kubernetes component and pause images are also published under the

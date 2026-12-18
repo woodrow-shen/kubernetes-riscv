@@ -158,7 +158,7 @@ sudo systemctl enable kubelet
 
 The community images are published under `ghcr.io/riseproject-dev` with the
 exact names and tags kubeadm derives (`kube-apiserver:${K8S_VERSION}`,
-`etcd:3.7.1-0`, `coredns:v1.14.7`, `pause:3.10.2`), so pointing kubeadm's
+`etcd:3.7.3-0`, `coredns:v1.15.0`, `pause:3.10.2`), so pointing kubeadm's
 `imageRepository` at the community registry is all that is needed — no
 manual pulling or retagging.
 
