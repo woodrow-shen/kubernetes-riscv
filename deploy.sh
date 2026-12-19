@@ -82,6 +82,26 @@ else
   exit 1
 fi"
 
+echo "=== verify: cluster DNS (pod -> CoreDNS -> service VIP) ==="
+# the flannel image is Debian-based, so getent resolves via cluster DNS;
+# this exercises the full chain a plain pod depends on
+"${SSH[@]}" "kubectl delete pod dnstest --now >/dev/null 2>&1 || true
+kubectl run dnstest --image=ghcr.io/riseproject-dev/flannel:v0.28.0-riscv64 \
+  --restart=Never --command -- getent hosts kubernetes.default.svc.cluster.local >/dev/null
+for i in \$(seq 1 18); do
+  [ \"\$(kubectl get pod dnstest -o jsonpath='{.status.phase}' 2>/dev/null)\" = Succeeded ] && break
+  sleep 10
+done
+if [ \"\$(kubectl get pod dnstest -o jsonpath='{.status.phase}' 2>/dev/null)\" = Succeeded ]; then
+  kubectl logs dnstest
+  kubectl delete pod dnstest --now >/dev/null 2>&1
+else
+  echo 'DNS TEST FAILED — pod kept for debugging:' >&2
+  kubectl get pod dnstest -o wide
+  kubectl describe pod dnstest | sed -n '/Events:/,\$p'
+  exit 1
+fi"
+
 echo ""
 echo "=== DEPLOYED (accel=$ACCEL) ==="
 echo "SSH: ssh -i $PWD/lab_ed25519 -p 2222 ubuntu@localhost"
