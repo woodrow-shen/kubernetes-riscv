@@ -389,7 +389,8 @@ git, so on a fresh host build the debs once. No system Go is required:
 the k8s build bootstraps its own toolchain via gimme when the host has
 none, so after build-artifacts.sh has run you can reuse it:
 
-    export PATH="$(ls -d <kube-root>/_output/.gimme/versions/go*/bin | head -1):$PATH"
+    # from the kubernetes checkout root (not riscv64/lab)
+    export PATH="$(ls -d $PWD/_output/local/.gimme/versions/go*/bin | head -1):$PATH"
 
 Then:
 
