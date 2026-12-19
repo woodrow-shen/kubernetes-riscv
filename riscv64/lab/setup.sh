@@ -82,11 +82,14 @@ fi
 echo "=== [5/6] ssh key + cloud-init seeds ==="
 ./make-seed.sh all
 
-echo "=== [6/6] artifacts (binaries + images + tars) ==="
+echo "=== [6/6] artifacts (binaries + images + tars + debs) ==="
 if [ "${SKIP_BUILD:-0}" = 1 ]; then
-  echo "SKIP_BUILD=1 — expecting bin/ and images/*.tar provided externally"
+  echo "SKIP_BUILD=1 — expecting bin/, images/*.tar and packaging/out/ provided externally"
 else
   ./build-artifacts.sh "$KUBE_ROOT"
+  # debs are how two-node deploys install the worker; bootstraps its own
+  # Go (gimme)/crictl/nfpm/CNI sources when missing
+  ./packaging/build-debs.sh "$KUBE_ROOT"
 fi
 
 # TCG hosts need QEMU >= 10.1 for -cpu rva23s64 (26.04 images)
