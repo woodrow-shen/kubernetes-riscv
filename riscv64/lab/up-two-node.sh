@@ -75,6 +75,10 @@ else
 fi
 
 echo "[w3/4] joining cluster..."
+# After a cold restart the worker's Node object can still be stale-Ready
+# (its lease never expired while the CP was down too) and kubeadm join
+# refuses a same-name Ready node; it re-registers on join anyway.
+cp_run 'kubectl delete node riscv64-worker --ignore-not-found >/dev/null' || true
 JOIN=$(cp_run 'kubeadm token create --print-join-command 2>/dev/null' | tr -d '\r')
 [ -n "$JOIN" ] || { echo "ERROR: CP returned no join command" >&2; exit 1; }
 if w_run "sudo $JOIN > /tmp/kubeadm-join.log 2>&1"; then
