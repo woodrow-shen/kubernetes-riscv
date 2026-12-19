@@ -1,0 +1,19 @@
+name: kubernetes-riscv64-config
+arch: all
+platform: linux
+version: 1.38.0
+release: 0riscv1
+section: admin
+maintainer: "Woodrow Shen <woodrow.shen@gmail.com>"
+description: |
+  Community configuration for Kubernetes on riscv64: kubeadm config
+  template with the ETCD_UNSUPPORTED_ARCH workaround and community
+  image registry, plus containerd/Flannel setup notes.
+homepage: https://github.com/riseproject-dev/kubernetes-riscv
+license: Apache-2.0
+contents:
+  - src: ${PKG_DIR}/src/kubeadm-config.yaml.example
+    dst: /etc/kubernetes-riscv64/kubeadm-config.yaml.example
+    type: config
+  - src: ${PKG_DIR}/src/config-README.md
+    dst: /usr/share/doc/kubernetes-riscv64-config/README.md

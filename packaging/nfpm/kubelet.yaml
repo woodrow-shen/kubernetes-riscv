@@ -1,0 +1,29 @@
+name: kubelet
+arch: riscv64
+platform: linux
+version: 1.38.0
+release: 0riscv1
+section: admin
+maintainer: "Woodrow Shen <woodrow.shen@gmail.com>"
+description: |
+  Kubernetes Node Agent (community riscv64 build, static build, seccomp supported)
+homepage: https://kubernetes.io
+license: Apache-2.0
+depends:
+  - conntrack
+  - iptables
+  - iproute2
+  - ethtool
+  - socat
+  - util-linux
+recommends:
+  - containerd
+contents:
+  - src: ${KUBE_BIN_DIR}/kubelet
+    dst: /usr/bin/kubelet
+    file_info:
+      mode: 0755
+  - src: ${PKG_DIR}/src/kubelet.service
+    dst: /usr/lib/systemd/system/kubelet.service
+scripts:
+  postinstall: ${PKG_DIR}/src/kubelet-postinst.sh

@@ -1,0 +1,37 @@
+# kubeadm configuration for riscv64 community images.
+# Usage: kubeadm init --config /etc/kubernetes-riscv64/kubeadm-config.yaml
+# Adjust kubernetesVersion to match your installed binaries.
+apiVersion: kubeadm.k8s.io/v1beta4
+kind: InitConfiguration
+# Generous timeouts for slow environments (QEMU TCG emulation, small boards)
+timeouts:
+  controlPlaneComponentHealthCheck: 25m0s
+  kubernetesAPICall: 10m0s
+  etcdAPICall: 10m0s
+nodeRegistration:
+  criSocket: unix:///run/containerd/containerd.sock
+---
+apiVersion: kubeadm.k8s.io/v1beta4
+kind: ClusterConfiguration
+kubernetesVersion: v1.38.0
+# Community riscv64 images (registry.k8s.io has no riscv64 variants)
+imageRepository: ghcr.io/riseproject-dev
+networking:
+  podSubnet: 10.244.0.0/16
+etcd:
+  local:
+    # etcd refuses to start on riscv64 without this
+    extraEnvs:
+      - name: ETCD_UNSUPPORTED_ARCH
+        value: riscv64
+# On single-control-plane clusters (or very slow hosts), disabling leader
+# election avoids lease-renewal timeouts restarting these components.
+# Remove both blocks for multi-control-plane HA setups.
+controllerManager:
+  extraArgs:
+    - name: leader-elect
+      value: "false"
+scheduler:
+  extraArgs:
+    - name: leader-elect
+      value: "false"

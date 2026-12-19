@@ -1,0 +1,16 @@
+name: kubectl
+arch: riscv64
+platform: linux
+version: 1.38.0
+release: 0riscv1
+section: admin
+maintainer: "Woodrow Shen <woodrow.shen@gmail.com>"
+description: |
+  Kubernetes Command Line Tool (community riscv64 build)
+homepage: https://kubernetes.io
+license: Apache-2.0
+contents:
+  - src: ${KUBE_BIN_DIR}/kubectl
+    dst: /usr/bin/kubectl
+    file_info:
+      mode: 0755

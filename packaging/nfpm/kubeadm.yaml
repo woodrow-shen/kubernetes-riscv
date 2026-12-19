@@ -1,0 +1,23 @@
+name: kubeadm
+arch: riscv64
+platform: linux
+version: 1.38.0
+release: 0riscv1
+section: admin
+maintainer: "Woodrow Shen <woodrow.shen@gmail.com>"
+description: |
+  Kubernetes Cluster Bootstrapping Tool (community riscv64 build)
+homepage: https://kubernetes.io
+license: Apache-2.0
+depends:
+  - kubelet (>= 1.38.0)
+  - kubectl (>= 1.38.0)
+  - kubernetes-cni (>= 1.9.1)
+  - cri-tools (>= 1.38.0)
+contents:
+  - src: ${KUBE_BIN_DIR}/kubeadm
+    dst: /usr/bin/kubeadm
+    file_info:
+      mode: 0755
+  - src: ${PKG_DIR}/src/10-kubeadm.conf
+    dst: /usr/lib/systemd/system/kubelet.service.d/10-kubeadm.conf
