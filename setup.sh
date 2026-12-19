@@ -25,6 +25,9 @@ pkgs=(qemu-system-misc u-boot-qemu curl git make gcc rsync xorriso)
 # cross tools + binfmt only matter on non-riscv64 hosts
 [ "$ARCH" = riscv64 ] || pkgs+=(qemu-user-static gcc-riscv64-linux-gnu libc6-dev-riscv64-cross)
 command -v docker >/dev/null || pkgs+=(docker.io)
+# BuildKit is required: the Dockerfiles use \$BUILDPLATFORM, which the
+# legacy builder leaves empty (-> "invalid OS component" parse error)
+docker buildx version >/dev/null 2>&1 || pkgs+=(docker-buildx)
 sudo apt-get install -y "${pkgs[@]}"
 
 echo "=== [2/6] group memberships ==="

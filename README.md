@@ -73,9 +73,10 @@ On a riscv64 server with KVM (/dev/kvm present), run the VMs with:
 #  re-login — or newgrp — after this for the groups to take effect)
 sudo usermod -aG kvm,docker $USER
 
-# native build notes: no cross toolchain / binfmt / buildx needed;
-# docker's "legacy builder is deprecated" warning is harmless
-# (optional: sudo apt-get install -y docker-buildx to silence it)
+# native build notes: no cross toolchain / binfmt needed, but BuildKit IS
+# required (Dockerfiles use $BUILDPLATFORM; the legacy builder fails with
+# an "invalid OS component" platform parse error):
+sudo apt-get install -y docker-buildx
 
 ACCEL=kvm ./run-cp.sh          # -accel kvm -cpu host (no TB cache needed)
 ACCEL=kvm VM_CPUS=8 ./up-single.sh
