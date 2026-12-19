@@ -385,8 +385,13 @@ with the kubeadm template). apt-install flow validated 2026-09-16 with the
 
 Two-node deploys need them: the worker installs kubelet/kubeadm from
 packaging/out/*.deb (deploy.sh two-node preflights this). out/ is not in
-git, so on a fresh host build the debs once (needs the host Go that the
-k8s build already requires):
+git, so on a fresh host build the debs once. No system Go is required:
+the k8s build bootstraps its own toolchain via gimme when the host has
+none, so after build-artifacts.sh has run you can reuse it:
+
+    export PATH="$(ls -d <kube-root>/_output/.gimme/versions/go*/bin | head -1):$PATH"
+
+Then:
 
     cd packaging
     git clone --depth 1 -b v1.38.0 \
