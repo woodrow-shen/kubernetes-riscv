@@ -382,3 +382,19 @@ packaging/ holds nfpm specs and prebuilt .debs (kubelet/kubeadm/kubectl/
 cri-tools 1.38.0-0riscv1, kubernetes-cni 1.9.1, kubernetes-riscv64-config
 with the kubeadm template). apt-install flow validated 2026-09-16 with the
 1.36 debs; the 1.38.0 debs are rebuilt but not yet cluster-validated.
+
+Two-node deploys need them: the worker installs kubelet/kubeadm from
+packaging/out/*.deb (deploy.sh two-node preflights this). out/ is not in
+git, so on a fresh host build the debs once (needs the host Go that the
+k8s build already requires):
+
+    cd packaging
+    git clone --depth 1 -b v1.38.0 \
+      https://github.com/kubernetes-sigs/cri-tools cri-tools-src
+    (cd cri-tools-src && CGO_ENABLED=0 go build -o ../tools/crictl ./cmd/crictl)
+    GOBIN="$PWD/tools" go install github.com/goreleaser/nfpm/v2/cmd/nfpm@latest
+    mkdir -p src/cni && tar -C src/cni -xzf ../cni-plugins-linux-riscv64-v1.9.1.tgz
+    ./build-debs.sh
+
+On an x86 host add GOOS=linux GOARCH=riscv64 to the crictl build (nfpm
+itself runs on the build host, so plain go install is right either way).
