@@ -39,6 +39,8 @@ for f in lab_ed25519 seed.iso ubuntu-26.04-server-cloudimg-riscv64.img \
 done
 ls cni-plugins-linux-riscv64-*.tgz >/dev/null 2>&1 || { echo "MISSING: cni-plugins tgz" >&2; missing=1; }
 [ "$MODE" = two-node ] && [ ! -f worker-seed.iso ] && { echo "MISSING: worker-seed.iso (run ./make-seed.sh all)" >&2; missing=1; }
+# the worker installs kubelet/kubeadm from debs (see README "Debian packages")
+[ "$MODE" = two-node ] && ! ls packaging/out/*.deb >/dev/null 2>&1 && { echo "MISSING: packaging/out/*.deb (run packaging/build-debs.sh)" >&2; missing=1; }
 [ "$missing" = 0 ] || { echo "run ./setup.sh first" >&2; exit 1; }
 
 # --- bring-up (the up-* scripts wait until node Ready + pods Running) ---
