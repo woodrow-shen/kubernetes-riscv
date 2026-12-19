@@ -385,22 +385,10 @@ with the kubeadm template). apt-install flow validated 2026-09-16 with the
 
 Two-node deploys need them: the worker installs kubelet/kubeadm from
 packaging/out/*.deb (deploy.sh two-node preflights this). out/ is not in
-git, so on a fresh host build the debs once. No system Go is required:
-the k8s build bootstraps its own toolchain via gimme when the host has
-none, so after build-artifacts.sh has run you can reuse it:
-
-    # from the kubernetes checkout root (not riscv64/lab)
-    export PATH="$(ls -d $PWD/_output/local/.gimme/versions/go*/bin | head -1):$PATH"
-
-Then:
-
-    cd packaging
-    git clone --depth 1 -b v1.38.0 \
-      https://github.com/kubernetes-sigs/cri-tools cri-tools-src
-    (cd cri-tools-src && CGO_ENABLED=0 go build -o ../tools/crictl ./cmd/crictl)
-    GOBIN="$PWD/tools" go install github.com/goreleaser/nfpm/v2/cmd/nfpm@latest
-    mkdir -p src/cni && tar -C src/cni -xzf ../cni-plugins-linux-riscv64-v1.9.1.tgz
-    ./build-debs.sh
-
-On an x86 host add GOOS=linux GOARCH=riscv64 to the crictl build (nfpm
-itself runs on the build host, so plain go install is right either way).
+git; setup.sh builds the debs as part of its artifact step, or run
+packaging/build-debs.sh directly. Either way build-debs.sh bootstraps
+its own prerequisites when missing — Go (reusing the gimme toolchain the
+k8s build fetched into _output/local/.gimme when the host has none),
+crictl built from cri-tools at CRI_TOOLS_VERSION (default v1.38.0),
+nfpm go-installed into tools/, and src/cni/ unpacked from the lab's
+cni-plugins tgz. No system Go install is required.
