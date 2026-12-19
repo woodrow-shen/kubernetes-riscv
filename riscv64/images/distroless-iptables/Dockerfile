@@ -67,9 +67,17 @@ RUN for cmd in iptables iptables-save iptables-restore \
     done
 
 # iptables loads match/target extensions (libxt_*.so) via dlopen, which the
-# ldd loop above cannot see; stage the xtables plugin directory wholesale.
+# ldd loop above cannot see; stage the xtables plugin directory wholesale,
+# plus the plugins' own shared-library deps (e.g. libxt_statistic.so needs
+# libm.so.6, which no staged binary links against).
 RUN mkdir -p /stage/usr/lib/riscv64-linux-gnu && \
-    cp -a /usr/lib/riscv64-linux-gnu/xtables /stage/usr/lib/riscv64-linux-gnu/
+    cp -a /usr/lib/riscv64-linux-gnu/xtables /stage/usr/lib/riscv64-linux-gnu/ && \
+    for so in /usr/lib/riscv64-linux-gnu/xtables/*.so; do \
+      ldd "$so" 2>/dev/null | grep -o '/[^ ]*' | sed 's|^/lib/|/usr/lib/|' | while read lib; do \
+        mkdir -p "/stage$(dirname "$lib")"; \
+        cp -aL "$lib" "/stage$lib" 2>/dev/null || true; \
+      done; \
+    done
 
 # Copy helper shell utilities (use /usr/bin paths — /bin is a symlink in Trixie)
 RUN for bin in /usr/bin/dash /usr/bin/sh /usr/bin/chmod /usr/bin/grep /usr/bin/ln /usr/bin/rm /usr/bin/sleep; do \
