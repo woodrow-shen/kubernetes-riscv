@@ -1,0 +1,35 @@
+# --- secrets: never commit ---
+lab_ed25519
+lab_ed25519.pub
+*.pem
+
+# --- large / machine-local artifacts ---
+bin/
+bin-*.bak/
+images/
+*.qcow2
+*.qcow2.bak
+*.img
+*.img.new
+*.iso
+*.tar
+*.tar.bak
+*.tgz
+qemu-10.1.0/
+packaging/cri-tools-src/
+packaging/out/
+packaging/tools/
+
+# --- generated per-site (recreate via README steps) ---
+user-data
+meta-data
+worker-user-data
+worker-meta-data
+kube-flannel.yml
+
+# --- logs / scratch ---
+*.log
+nohup.out
+c-sample.sh
+packaging/src/cni/
+qemu-*.tar.xz

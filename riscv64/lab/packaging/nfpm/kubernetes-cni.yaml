@@ -1,0 +1,16 @@
+name: kubernetes-cni
+arch: riscv64
+platform: linux
+version: 1.9.1
+release: 0riscv1
+section: admin
+maintainer: "Woodrow Shen <woodrow.shen@gmail.com>"
+description: |
+  Container Network Interface reference plugins (upstream riscv64 build)
+homepage: https://github.com/containernetworking/plugins
+license: Apache-2.0
+contents:
+  - src: ${PKG_DIR}/src/cni/*
+    dst: /opt/cni/bin/
+    file_info:
+      mode: 0755

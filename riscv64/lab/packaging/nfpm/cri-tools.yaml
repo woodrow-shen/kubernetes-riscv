@@ -1,0 +1,16 @@
+name: cri-tools
+arch: riscv64
+platform: linux
+version: 1.38.0
+release: 0riscv1
+section: admin
+maintainer: "Woodrow Shen <woodrow.shen@gmail.com>"
+description: |
+  CLI tools for Container Runtime Interface (community riscv64 build)
+homepage: https://github.com/kubernetes-sigs/cri-tools
+license: Apache-2.0
+contents:
+  - src: ${PKG_DIR}/tools/crictl
+    dst: /usr/bin/crictl
+    file_info:
+      mode: 0755
