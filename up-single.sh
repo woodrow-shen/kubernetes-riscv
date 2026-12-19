@@ -28,7 +28,7 @@ FRESH=0
 [ -f disk.qcow2 ] || FRESH=1
 if [ "$FRESH" = 1 ]; then
   # a running VM holds the disk write-lock; shut everything down first
-  pgrep -f "qemu-system-riscv64.*rva23s64" >/dev/null && ./down.sh
+  pgrep -f "qemu-system-riscv64.*disk.qcow2" >/dev/null && ./down.sh
   ./prepare-disk.sh
 fi
 
