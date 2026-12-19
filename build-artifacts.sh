@@ -7,7 +7,7 @@
 set -euo pipefail
 
 LAB="$(cd "$(dirname "$0")" && pwd -P)"
-KUBE_ROOT="${1:-$HOME/work/github/kubernetes-riscv}"
+KUBE_ROOT="${1:-$LAB/workdir/kubernetes-riscv}"
 REG=ghcr.io/riseproject-dev
 K8S_VERSION="${K8S_VERSION:-v1.38.0}"
 ETCD_IMAGE_TAG="${ETCD_IMAGE_TAG:-3.7.3-0}"

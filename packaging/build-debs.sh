@@ -13,7 +13,7 @@
 set -euo pipefail
 
 PKG_DIR="$(cd "$(dirname "$0")" && pwd -P)"
-KUBE_ROOT="${1:-$HOME/work/github/kubernetes-riscv}"
+KUBE_ROOT="${1:-$(cd "$PKG_DIR/.." && pwd)/workdir/kubernetes-riscv}"
 export PKG_DIR
 export KUBE_BIN_DIR="${KUBE_BIN_DIR:-$KUBE_ROOT/_output/local/bin/linux/riscv64}"
 

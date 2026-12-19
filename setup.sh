@@ -13,7 +13,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-KUBE_ROOT="${1:-$HOME/work/github/kubernetes-riscv}"
+KUBE_ROOT="${1:-$PWD/workdir/kubernetes-riscv}"
 BRANCH="${BRANCH:-riscv-support-on-v1.38.0}"
 KUBE_REPO="${KUBE_REPO:-git@github.com:woodrow-shen/kubernetes-riscv.git}"
 IMG=ubuntu-26.04-server-cloudimg-riscv64.img
