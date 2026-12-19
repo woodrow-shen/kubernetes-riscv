@@ -7,7 +7,16 @@
 set -euo pipefail
 
 LAB="$(cd "$(dirname "$0")" && pwd -P)"
-KUBE_ROOT="${1:-$LAB/workdir/kubernetes-riscv}"
+
+# Subtree-aware default: when this script lives inside a Kubernetes
+# checkout (riscv64/lab/ via git subtree), build that tree instead of
+# cloning a nested one under workdir/.
+kube_top="$(git -C "$LAB" rev-parse --show-toplevel 2>/dev/null || true)"
+if [ -n "$kube_top" ] && [ -d "$kube_top/cmd/kubeadm" ]; then
+  KUBE_ROOT="${1:-$kube_top}"
+else
+  KUBE_ROOT="${1:-$LAB/workdir/kubernetes-riscv}"
+fi
 REG=ghcr.io/riseproject-dev
 K8S_VERSION="${K8S_VERSION:-v1.38.0}"
 ETCD_IMAGE_TAG="${ETCD_IMAGE_TAG:-3.7.3-0}"
