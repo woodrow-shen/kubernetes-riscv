@@ -71,8 +71,16 @@ for i in \$(seq 1 36); do
   [ \"\$(kubectl get pod smoke -o jsonpath='{.status.phase}' 2>/dev/null)\" = Succeeded ] && break
   sleep 10
 done
-kubectl logs smoke
-kubectl delete pod smoke --now >/dev/null 2>&1"
+if [ \"\$(kubectl get pod smoke -o jsonpath='{.status.phase}' 2>/dev/null)\" = Succeeded ]; then
+  kubectl logs smoke
+  kubectl delete pod smoke --now >/dev/null 2>&1
+else
+  # keep the pod for inspection; surface where it landed and why it is stuck
+  echo 'SMOKE TEST FAILED — pod kept for debugging:' >&2
+  kubectl get pod smoke -o wide
+  kubectl describe pod smoke | sed -n '/Events:/,\$p'
+  exit 1
+fi"
 
 echo ""
 echo "=== DEPLOYED (accel=$ACCEL) ==="
