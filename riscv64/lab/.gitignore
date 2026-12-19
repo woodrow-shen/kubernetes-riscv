@@ -33,3 +33,6 @@ nohup.out
 c-sample.sh
 packaging/src/cni/
 qemu-*.tar.xz
+
+# default k8s checkout location used by setup.sh
+workdir/
