@@ -48,7 +48,9 @@ if [ ! -x "$PKG_DIR/tools/crictl" ]; then
   [ -d "$PKG_DIR/cri-tools-src" ] || git clone --depth 1 -b "$CRI_TOOLS_VERSION" \
     https://github.com/kubernetes-sigs/cri-tools "$PKG_DIR/cri-tools-src"
   mkdir -p "$PKG_DIR/tools"
-  (cd "$PKG_DIR/cri-tools-src" && CGO_ENABLED=0 GOOS=linux GOARCH=riscv64 \
+  # GOWORK=off: in the subtree layout this clone sits inside the
+  # kubernetes repo, whose go.work would otherwise hijack the build
+  (cd "$PKG_DIR/cri-tools-src" && CGO_ENABLED=0 GOOS=linux GOARCH=riscv64 GOWORK=off \
     go build -o "$PKG_DIR/tools/crictl" ./cmd/crictl)
 fi
 
