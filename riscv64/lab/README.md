@@ -381,7 +381,8 @@ kubectl run t2 --image=ghcr.io/riseproject-dev/flannel:v0.28.0-riscv64 \
 packaging/ holds nfpm specs and prebuilt .debs (kubelet/kubeadm/kubectl/
 cri-tools 1.38.0-0riscv1, kubernetes-cni 1.9.1, kubernetes-riscv64-config
 with the kubeadm template). apt-install flow validated 2026-09-16 with the
-1.36 debs; the 1.38.0 debs are rebuilt but not yet cluster-validated.
+1.36 debs; the 1.38.0 debs cluster-validated 2026-12-19 (two-node worker
+join on a native riscv64/KVM host installs from them).
 
 Two-node deploys need them: the worker installs kubelet/kubeadm from
 packaging/out/*.deb (deploy.sh two-node preflights this). out/ is not in
