@@ -16,6 +16,12 @@ COREDNS_TAG="${COREDNS_TAG:-v1.15.0}"
 cd "$KUBE_ROOT"
 GO_VERSION=$(cat .go-version)
 
+# The image Dockerfiles rely on BuildKit ($BUILDPLATFORM); fail early
+# with a clear message instead of a cryptic platform parse error.
+export DOCKER_BUILDKIT=1
+docker buildx version >/dev/null 2>&1 || {
+  echo "ERROR: docker buildx missing (apt install docker-buildx)" >&2; exit 1; }
+
 echo "=== [1/5] Build binaries (KUBE_GIT_VERSION=${K8S_VERSION}) ==="
 KUBE_GIT_VERSION=$K8S_VERSION KUBE_GIT_TREE_STATE=clean \
 KUBE_BUILD_PLATFORMS=linux/riscv64 \
