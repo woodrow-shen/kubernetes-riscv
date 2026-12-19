@@ -5,7 +5,21 @@ single-node riscv64 Kubernetes cluster inside a QEMU VM.
 Validated 2026-12-19 with v1.38.0 on Ubuntu 26.04 and locally built
 QEMU 10.1 (originally validated 2026-09-15 with v1.36.0 on 24.04 / QEMU 8.2.2).
 
-## Quick start (one command)
+## Quick start
+
+New machine, two commands:
+
+```bash
+./setup.sh [path-to-kubernetes-riscv]   # one-time: packages, groups, clone,
+                                        # cloud image, key+seeds, artifacts
+./deploy.sh [single|two-node] [--fresh] # bring up + verify (auto KVM/TCG)
+```
+
+setup.sh is idempotent (re-run after the group-membership re-login and it
+resumes); deploy.sh auto-picks ACCEL=kvm on riscv64 hosts with /dev/kvm,
+runs the matching up-*.sh, then verifies versions, pods, and workload arch.
+
+Day-to-day wrappers underneath:
 
 ```bash
 ./up-single.sh              # single CP: boot existing disk, recover to green
