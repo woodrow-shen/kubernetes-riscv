@@ -191,7 +191,10 @@ curl -fsSLO https://cloud-images.ubuntu.com/releases/resolute/release/ubuntu-26.
 curl -fsSL https://cloud-images.ubuntu.com/releases/resolute/release/SHA256SUMS | grep riscv64.img
 sha256sum ubuntu-26.04-server-cloudimg-riscv64.img
 
-# 4d. SSH key + cloud-init seed
+# 4d. SSH key + cloud-init seed — one command:
+#   ./make-seed.sh        (CP only; "worker" or "all" for two-node)
+# It generates lab_ed25519 if missing and builds the seed ISO(s) with
+# genisoimage/mkisofs/xorrisofs, whichever exists. Manual equivalent:
 ssh-keygen -t ed25519 -f lab_ed25519 -N "" -C riscv64-qemu-lab
 printf 'instance-id: riscv64-k8s-lab\nlocal-hostname: riscv64-k8s\n' > meta-data
 cat > user-data <<EOF
