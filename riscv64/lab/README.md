@@ -54,6 +54,15 @@ python3-venv (libslirp-dev is required for -netdev user).
 On a riscv64 server with KVM (/dev/kvm present), run the VMs with:
 
 ```bash
+# one-time: group memberships for /dev/kvm and the docker socket
+# (docker builds fail with "permission denied ... docker.sock" otherwise;
+#  re-login — or newgrp — after this for the groups to take effect)
+sudo usermod -aG kvm,docker $USER
+
+# native build notes: no cross toolchain / binfmt / buildx needed;
+# docker's "legacy builder is deprecated" warning is harmless
+# (optional: sudo apt-get install -y docker-buildx to silence it)
+
 ACCEL=kvm ./run-cp.sh          # -accel kvm -cpu host (no TB cache needed)
 ACCEL=kvm VM_CPUS=8 ./up-single.sh
 ```
