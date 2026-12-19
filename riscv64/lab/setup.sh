@@ -13,7 +13,16 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-KUBE_ROOT="${1:-$PWD/workdir/kubernetes-riscv}"
+
+# Subtree-aware default: when this script lives inside a Kubernetes
+# checkout (riscv64/lab/ via git subtree), build that tree instead of
+# cloning a nested one under workdir/.
+kube_top="$(git -C "$PWD" rev-parse --show-toplevel 2>/dev/null || true)"
+if [ -n "$kube_top" ] && [ -d "$kube_top/cmd/kubeadm" ]; then
+  KUBE_ROOT="${1:-$kube_top}"
+else
+  KUBE_ROOT="${1:-$PWD/workdir/kubernetes-riscv}"
+fi
 BRANCH="${BRANCH:-riscv-support-on-v1.38.0}"
 KUBE_REPO="${KUBE_REPO:-git@github.com:woodrow-shen/kubernetes-riscv.git}"
 IMG=ubuntu-26.04-server-cloudimg-riscv64.img

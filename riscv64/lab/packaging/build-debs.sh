@@ -13,7 +13,16 @@
 set -euo pipefail
 
 PKG_DIR="$(cd "$(dirname "$0")" && pwd -P)"
-KUBE_ROOT="${1:-$(cd "$PKG_DIR/.." && pwd)/workdir/kubernetes-riscv}"
+
+# Subtree-aware default: when this script lives inside a Kubernetes
+# checkout (riscv64/lab/ via git subtree), build that tree instead of
+# cloning a nested one under workdir/.
+kube_top="$(git -C "$PKG_DIR" rev-parse --show-toplevel 2>/dev/null || true)"
+if [ -n "$kube_top" ] && [ -d "$kube_top/cmd/kubeadm" ]; then
+  KUBE_ROOT="${1:-$kube_top}"
+else
+  KUBE_ROOT="${1:-$(cd "$PKG_DIR/.." && pwd)/workdir/kubernetes-riscv}"
+fi
 export PKG_DIR
 export KUBE_BIN_DIR="${KUBE_BIN_DIR:-$KUBE_ROOT/_output/local/bin/linux/riscv64}"
 
