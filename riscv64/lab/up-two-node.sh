@@ -76,7 +76,14 @@ fi
 
 echo "[w3/4] joining cluster..."
 JOIN=$(cp_run 'kubeadm token create --print-join-command 2>/dev/null' | tr -d '\r')
-w_run "sudo $JOIN >/dev/null 2>&1 && echo 'joined'"
+[ -n "$JOIN" ] || { echo "ERROR: CP returned no join command" >&2; exit 1; }
+if w_run "sudo $JOIN > /tmp/kubeadm-join.log 2>&1"; then
+  echo "joined"
+else
+  echo "ERROR: kubeadm join failed — tail of worker /tmp/kubeadm-join.log:" >&2
+  w_run 'tail -30 /tmp/kubeadm-join.log' >&2 || true
+  exit 1
+fi
 
 echo "[w4/4] waiting for two-node green..."
 until cp_run 'test "$(kubectl get nodes --no-headers 2>/dev/null | grep -cw Ready)" = "2" && test "$(kubectl get pods -A --no-headers 2>/dev/null | grep -cvE " Running|Completed")" = "0"' 2>/dev/null; do sleep 40; done
