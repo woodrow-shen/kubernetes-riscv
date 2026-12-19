@@ -29,9 +29,12 @@ docker build --platform linux/riscv64 --build-arg GO_VERSION="$GO_VERSION" \
 docker build --platform linux/riscv64 --build-arg GORUNNERIMAGE=go-runner-riscv64 \
   -t distroless-iptables-riscv64 riscv64/images/distroless-iptables/
 d=$(mktemp -d)
-riscv64-linux-gnu-gcc -Os -Wall -Werror -static -DVERSION=v3.10.2-local \
+# Native riscv64 hosts use the system toolchain; x86 hosts cross-compile.
+if [ "$(uname -m)" = riscv64 ]; then CC=gcc; STRIP=strip; else
+  CC=riscv64-linux-gnu-gcc; STRIP=riscv64-linux-gnu-strip; fi
+"$CC" -Os -Wall -Werror -static -DVERSION=v3.10.2-local \
   -o "$d/pause" build/pause/linux/pause.c
-riscv64-linux-gnu-strip "$d/pause"
+"$STRIP" "$d/pause"
 printf 'FROM scratch\nCOPY pause /pause\nENTRYPOINT ["/pause"]\n' > "$d/Dockerfile"
 docker build --platform linux/riscv64 -t "$REG/pause:3.10.2" "$d"
 
